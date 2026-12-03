@@ -2,7 +2,7 @@
 
 只根據課程講義回答的讀書助教，有「問問助教」（RAG）和「練習題」（RAG + Reflection 自我檢查）兩個功能。
 
-- 網站：https://（你的帳號）.github.io/（repo 名稱）/
+- 網站：https://e24144189-arch.github.io/cpp-tutor/
 - 程式一（建立知識庫）：notebooks/RAG01_build_knowledge_base.ipynb
 - 程式二（問答與練習題）：notebooks/RAG02_cpp_tutor.ipynb
 
