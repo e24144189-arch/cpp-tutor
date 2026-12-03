@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ 個人化讀書助教｜期末專案</title>
+<style>
+  :root{
+    --ink:#1b2333; --muted:#5b6578; --line:#e3e7ee; --bg:#f7f8fb; --card:#fff;
+    --navy:#14213d; --accent:#2f6fde; --accent-soft:#e8f0fd; --green:#1f8a5b; --green-soft:#e6f5ee;
+    --red:#c2412d; --red-soft:#fdecea; --mono:"JetBrains Mono","Consolas","Menlo",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(20,33,61,.96);backdrop-filter:blur(6px)}
+  nav .wrap{display:flex;align-items:center;gap:22px;height:56px;overflow-x:auto}
+  nav .brand{font-family:var(--mono);color:#fff;font-weight:700;white-space:nowrap}
+  nav .brand span{color:#7fb0ff}
+  nav a{color:#c9d3e6;text-decoration:none;font-size:15px;white-space:nowrap}
+  nav a:hover{color:#fff}
+
+  /* hero */
+  header{background:var(--navy);color:#fff;padding:70px 0 80px;position:relative;overflow:hidden}
+  header .code-bg{position:absolute;right:30px;top:30px;font-family:var(--mono);font-size:14px;line-height:1.6;color:#2b3d66;white-space:pre;pointer-events:none;user-select:none}
+  header h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.25;position:relative}
+  header h1 em{font-style:normal;color:#7fb0ff}
+  header p.lead{font-size:18px;color:#c9d3e6;max-width:620px;margin:0 0 28px;position:relative}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+  .tag{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #3b4f80;color:#dbe5f7}
+  .btns{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;position:relative}
+  .btn{display:inline-block;padding:11px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{border:1px solid #6d82b3;color:#fff}
+
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  section h2{font-size:28px;margin:0 0 8px}
+  section .sub{color:var(--muted);margin:0 0 30px}
+  .kicker{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.05em;margin-bottom:6px}
+
+  /* features */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .card h3{margin:0 0 8px;font-size:20px}
+  .card ul{margin:10px 0 0;padding-left:20px}
+  .card .ico{font-size:28px}
+
+  /* flow */
+  .flow{display:flex;flex-direction:column;gap:0;max-width:720px;margin:0 auto}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
+  .step h4{margin:2px 0 2px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+  .step.check{border-color:#f0c2ba;background:#fffaf9}
+  .step.check .n{background:var(--red-soft);color:var(--red)}
+  .step.ok{border-color:#b9e2cf;background:#f7fcf9}
+  .step.ok .n{background:var(--green-soft);color:var(--green)}
+  .arrow{text-align:center;color:#9aa5b8;font-size:20px;line-height:1;padding:6px 0}
+  .loop{margin:4px 0 4px 50px;padding:10px 14px;border-left:3px dashed var(--red);color:var(--red);font-size:14px;background:var(--red-soft);border-radius:0 8px 8px 0}
+
+  /* notes */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+  .toolbar input{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+  .chip{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-family:inherit;color:var(--ink)}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column}
+  .note .ch{font-family:var(--mono);font-size:12px;color:var(--accent)}
+  .note h3{margin:4px 0 10px;font-size:18px}
+  .note ul{margin:0;padding-left:20px;font-size:15px}
+  .note pre{margin:12px 0 0;background:#0f1729;color:#dbe5f7;padding:12px 14px;border-radius:8px;font-family:var(--mono);font-size:13px;overflow-x:auto;line-height:1.5}
+  .empty{color:var(--muted);padding:20px 0}
+  .notice{background:#fff8e6;border:1px solid #f1dca4;color:#7a5b12;padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:20px}
+
+  /* demo */
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#eef1f6}
+  figure .ph{aspect-ratio:16/10;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#f0f3f8,#f0f3f8 12px,#e9edf4 12px,#e9edf4 24px);color:var(--muted);font-size:14px;text-align:center;padding:10px}
+  figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
+  .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .links a{background:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+
+  /* tech table */
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f3f9;font-weight:600}
+  tr:last-child td{border-bottom:none}
+
+  /* persona */
+  .persona{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+  .profile{background:var(--navy);color:#fff;border-radius:14px;padding:26px;text-align:center}
+  .profile .avatar{line-height:0}
+  .moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .mood{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--muted)}
+  .mood b{color:var(--ink);font-size:14px}
+  .profile h3{margin:10px 0 4px;font-size:22px}
+  .profile .role{color:#9fb6e0;font-size:14px;margin-bottom:16px}
+  .traits{list-style:none;padding:0;margin:0;text-align:left;font-size:14px}
+  .traits li{padding:8px 0;border-top:1px solid #2b3d66;color:#dbe5f7}
+  .traits b{color:#7fb0ff}
+  .chat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+  .chat .label{font-size:13px;color:var(--muted)}
+  .bubble{max-width:85%;padding:12px 16px;border-radius:14px;font-size:15px}
+  .bubble.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+  .bubble.bot{align-self:flex-start;background:#f0f3f9;border-bottom-left-radius:4px}
+  .bubble pre{margin:8px 0;background:#0f1729;color:#dbe5f7;padding:10px 12px;border-radius:8px;font-family:var(--mono);font-size:13px;overflow-x:auto}
+  @media (max-width:760px){.persona{grid-template-columns:1fr}}
+
+  /* web quiz */
+  .quiz{display:flex;flex-direction:column;gap:18px;max-width:780px}
+  .qcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  .qcard .qhead{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--muted)}
+  .qcard .lv{padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .qcard h3{margin:0 0 12px;font-size:17px;font-weight:600}
+  .qcard pre{margin:0 0 12px;background:#0f1729;color:#dbe5f7;padding:12px 14px;border-radius:8px;font-family:var(--mono);font-size:13px;overflow-x:auto}
+  .opts{display:grid;gap:8px}
+  .opt{text-align:left;border:1px solid var(--line);background:#fafbfd;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--green);background:var(--green-soft);color:#14532d;font-weight:600}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);color:#7f1d1d}
+  .feedback{margin-top:12px;font-size:14px;padding:10px 14px;border-radius:8px;background:#f6f8fc;display:none}
+  .feedback.show{display:block}
+  .scorebar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 22px;max-width:780px;margin-top:6px}
+  .scorebar .score{font-size:20px;font-weight:700}
+  .scorebar button{border:none;background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-family:inherit;font-size:14px;cursor:pointer}
+
+  footer{padding:36px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media (max-width:640px){header{padding:50px 0 60px} .loop{margin-left:20px} header .code-bg{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">cpp<span>::</span>tutor</div>
+    <a href="#about">專案介紹</a>
+    <a href="#features">功能</a>
+    <a href="#persona">認識 C格瑪</a>
+    <a href="#flow">運作流程</a>
+    <a href="#notes">講義重點</a>
+    <a href="#quiz">小測驗</a>
+    <a href="#demo">Demo</a>
+    <a href="#tech">使用技術</a>
+  </div>
+</nav>
+
+<header id="about">
+  <div class="code-bg">int main() {
+    Tutor t("C格瑪");
+    t.ask("傳參考是什麼？");
+    auto q = t.quiz("vector");
+    while (!q.passed())
+        q = t.reflect(q);
+    return 0;
+}</div>
+  <div class="wrap">
+    <h1>只根據講義回答的<br><em>C++ 讀書助教 C格瑪</em></h1>
+    <p class="lead">把程式設計課的講義變成一隻隨時可以問的貓頭鷹家教「C格瑪」：問觀念她會用生活比喻解釋，請它出題它會先自己檢查一遍，確認答案在講義裡找得到根據才給你。</p>
+    <div class="tags">
+      <span class="tag">RAG 檢索增強生成</span>
+      <span class="tag">Reflection 自我檢查</span>
+      <span class="tag">Gradio</span>
+      <span class="tag">GitHub Pages</span>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="#demo">看 Demo</a>
+      <a class="btn ghost" href="#notes">瀏覽講義重點</a>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="kicker">// FEATURES</div>
+    <h2>兩個功能</h2>
+    <p class="sub">一般聊天機器人常會補上講義沒教的內容，甚至答錯。這個助教只看講義，講義沒寫就老實說找不到。</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="ico">💬</div>
+        <h3>問問助教</h3>
+        <p>輸入看不懂的觀念，C格瑪從講義裡找出最相關的段落，用生活比喻解釋給你聽，最後再「Σ 一下」幫你加總重點。</p>
+        <ul>
+          <li>先一句話回答，再用生活比喻說明原因</li>
+          <li>需要時附上一小段 C++ 範例</li>
+          <li>附上取回的講義原文，方便對照</li>
+          <li>講義沒寫的問題：直接說找不到，不亂編</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ico">📝</div>
+        <h3>練習題</h3>
+        <p>輸入想練習的主題、選擇難度，助教根據講義出 3 題四選一，交卷後計分並附解析。</p>
+        <ul>
+          <li>難度可選：簡單／普通／困難</li>
+          <li>每題都附「講義依據」與出處</li>
+          <li>出題後經過兩關檢查才顯示</li>
+          <li>不合格會帶著檢查意見重新出題</li>
+          <li>介面上看得到每一輪的檢查紀錄</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="persona">
+  <div class="wrap">
+    <div class="kicker">// MEET YOUR TUTOR</div>
+    <h2>認識 C格瑪助教 🦉</h2>
+    <p class="sub">一隻戴圓眼鏡、綁蝴蝶結的貓頭鷹家教。愛用生活比喻、偶爾開個小玩笑；但講到觀念絕對不馬虎，講義沒寫的也不亂編。</p>
+    <div class="persona">
+      <div class="profile">
+        <div class="avatar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="130" height="130" role="img" aria-label="C格瑪助教（happy）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<path d="M35 55 q8 -9 16 0" class="ln"/><path d="M69 55 q8 -9 16 0" class="ln"/><path d="M54 66 L66 66 L60 78 Z" fill="#f59e0b"/><circle cx="30" cy="68" r="5" fill="#f9a8b8" opacity=".7"/><circle cx="90" cy="68" r="5" fill="#f9a8b8" opacity=".7"/>
+</svg></div>
+        <h3>C格瑪助教</h3>
+        <div class="role">C++ ＋ Σ（Sigma，加總）</div>
+        <ul class="traits">
+          <li><b>名字由來</b>　C++ 的 C 加上希臘字母 Σ，Σ 在數學上代表「加總」</li>
+          <li><b>口頭禪</b>　「Σ 一下：」每次回答最後把重點加總成一句話</li>
+          <li><b>說話方式</b>　先講答案，再用生活比喻解釋</li>
+          <li><b>底線</b>　玩笑可以開，觀念不能錯，也不取笑學生</li>
+        </ul>
+      </div>
+      <div class="chat">
+        <div class="label">對話示意（實際回答依講義內容而定）</div>
+        <div class="bubble user">傳值和傳參考差在哪？</div>
+        <div class="bubble bot">差在函式拿到的是「影印本」還是「正本」。傳值像把筆記影印一份給朋友，他在上面亂畫，你的筆記毫髮無傷；傳參考則是直接把你的筆記本借他，他畫一筆，你的就多一筆。
+<pre>void addOne(int &amp;x) { x++; }  // 傳參考
+int n = 5;
+addOne(n);                      // n 變成 6</pre>
+<b>Σ 一下：</b>傳參考省了影印（不用複製），但正本可能被改；只想借看不想被改，就用 const 參考 📒</div>
+        <div class="bubble user">C++ 的 lambda 怎麼寫？</div>
+        <div class="bubble bot">咕…這題超出講義範圍了，C格瑪翻遍講義也沒找到，建議查課本或問老師喔！</div>
+      </div>
+    </div>
+    <h3 style="margin:36px 0 6px">五種表情</h3>
+    <p class="sub" style="margin-bottom:16px">在 Gradio 介面中，她的表情會依情況自動切換（都在本機產生，不花 API 額度）。</p>
+    <div class="moods"><figure class="mood"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="C格瑪助教（normal）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<circle cx="43" cy="55" r="6.5" fill="#1b2333"/><circle cx="45" cy="52.5" r="2.2" fill="#fff"/><circle cx="77" cy="55" r="6.5" fill="#1b2333"/><circle cx="79" cy="52.5" r="2.2" fill="#fff"/><path d="M54 66 L66 66 L60 78 Z" fill="#f59e0b"/>
+</svg><figcaption><b>normal</b><br>待機、自我介紹</figcaption></figure><figure class="mood"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="C格瑪助教（happy）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<path d="M35 55 q8 -9 16 0" class="ln"/><path d="M69 55 q8 -9 16 0" class="ln"/><path d="M54 66 L66 66 L60 78 Z" fill="#f59e0b"/><circle cx="30" cy="68" r="5" fill="#f9a8b8" opacity=".7"/><circle cx="90" cy="68" r="5" fill="#f9a8b8" opacity=".7"/>
+</svg><figcaption><b>happy</b><br>順利回答、題目通過檢查</figcaption></figure><figure class="mood"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="C格瑪助教（confused）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<circle cx="43" cy="55" r="7" fill="#1b2333"/><circle cx="45" cy="52" r="2.2" fill="#fff"/><circle cx="77" cy="55" r="4" fill="#1b2333"/><path d="M54 66 L66 66 L60 78 Z" fill="#f59e0b"/><text x="96" y="30" font-size="22" font-weight="700" fill="#2f6fde">?</text>
+</svg><figcaption><b>confused</b><br>講義裡找不到答案</figcaption></figure><figure class="mood"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="C格瑪助教（worried）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<circle cx="43" cy="58" r="6" fill="#1b2333"/><circle cx="77" cy="58" r="6" fill="#1b2333"/><path d="M30 35 l14 -6" class="ln"/><path d="M90 35 l-14 -6" class="ln"/><path d="M54 66 L66 66 L60 78 Z" fill="#f59e0b"/><path d="M98 34 q-5 8 0 11 q5 -3 0 -11z" fill="#7fb0ff"/>
+</svg><figcaption><b>worried</b><br>出錯、題目沒完全通過</figcaption></figure><figure class="mood"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96" role="img" aria-label="C格瑪助教（cheer）">
+<style>.ln{fill:none;stroke:#1b2333;stroke-width:3.2;stroke-linecap:round}</style>
+<path d="M32 38 L22 8 L52 26 Z" fill="#2b4a86"/><path d="M88 38 L98 8 L68 26 Z" fill="#2b4a86"/>
+<ellipse cx="60" cy="68" rx="44" ry="46" fill="#2b4a86"/>
+<ellipse cx="60" cy="86" rx="28" ry="26" fill="#dbe7fb"/>
+<text x="60" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#2b4a86" font-family="serif">Σ</text>
+<path d="M90 16 l12 -6 v14z" fill="#f472b6"/><path d="M90 16 l-12 -6 v14z" fill="#f472b6"/><circle cx="90" cy="16" r="3.5" fill="#db2777"/>
+<circle cx="43" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<circle cx="77" cy="55" r="15" fill="#fff" stroke="#14213d" stroke-width="3"/>
+<path d="M58 55 h4" stroke="#14213d" stroke-width="3"/>
+<path d="M43 45 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8z" fill="#f5b301"/><path d="M77 45 l2.6 5.4 5.9 .8 -4.3 4.1 1 5.9 -5.2 -2.8 -5.2 2.8 1 -5.9 -4.3 -4.1 5.9 -.8z" fill="#f5b301"/><path d="M53 66 L67 66 L60 74 Z" fill="#f59e0b"/><path d="M55 74 q5 7 10 0" fill="#c2410c"/><path d="M14 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f5b301"/><path d="M102 22 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#f5b301"/>
+</svg><figcaption><b>cheer</b><br>練習題全對</figcaption></figure></div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="kicker">// HOW IT WORKS</div>
+    <h2>練習題的運作流程</h2>
+    <p class="sub">重點是 Reflection：出完題目不直接給你，先檢查、不合格就改。</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div><h4>輸入主題、選擇難度</h4><p>例如「vector 與排序」＋「普通」。難度分成簡單、普通、困難。</p></div></div>
+      <div class="arrow">↓</div>
+      <div class="step"><div class="n">2</div><div><h4>檢索講義段落（RAG）</h4><p>把主題轉成向量，從 FAISS 向量資料庫找出最相關的 3 篇講義重點。</p></div></div>
+      <div class="arrow">↓</div>
+      <div class="step"><div class="n">3</div><div><h4>出題助教依難度出 3 題</h4><p>只能根據取回的講義出題，每題附答案、解析、講義依據與出處。</p></div></div>
+      <div class="arrow">↓</div>
+      <div class="step check"><div class="n">4</div><div><h4>第一關：程式檢查格式</h4><p>題數、A～D 選項、答案字母、出處是否為本次取回的文件。用程式判斷，不花 API 額度。</p></div></div>
+      <div class="arrow">↓</div>
+      <div class="step check"><div class="n">5</div><div><h4>第二關：審題老師檢查內容（Reflection）</h4><p>另一個 LLM 角色對照講義檢查：答案有根據嗎？只有一個正確選項嗎？有沒有超出講義？敘述清楚嗎？難度符合嗎？</p></div></div>
+      <div class="loop">✗ 任一關不通過 → 把問題清單交回出題助教修改，回到步驟 3（最多重出 2 次）</div>
+      <div class="arrow">↓</div>
+      <div class="step ok"><div class="n">6</div><div><h4>顯示題目、作答、計分</h4><p>通過檢查才顯示；交卷後列出正確答案、解析與講義原句。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="wrap">
+    <div class="kicker">// LECTURE NOTES</div>
+    <h2>講義重點整理</h2>
+    <p class="sub">助教的知識庫內容（Lecture 1～10），依課程講義用自己的話整理。可以依章節篩選，或用關鍵字搜尋。</p>
+    <div class="notice" id="sampleNotice">目前為示範內容，之後會換成課程講義的重點。</div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="搜尋關鍵字，例如：建構子、vector、getline">
+    </div>
+    <div class="toolbar" id="chips"></div>
+    <div class="notes" id="noteList"></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <div class="kicker">// QUICK QUIZ</div>
+    <h2>網頁小測驗</h2>
+    <p class="sub">不用開 Colab 也能練習。這裡是固定題目；想依主題和難度出新題目，請用 Gradio 的「練習題」分頁。</p>
+    <div class="notice" id="quizNotice">目前為示範題目，之後會換成依課程講義整理的題目。</div>
+    <div class="quiz" id="quizList"></div>
+    <div class="scorebar">
+      <div class="score" id="scoreText">得分：0 / 0</div>
+      <div id="scoreMsg" style="color:var(--muted);font-size:14px">點選答案就會立刻看到解析。</div>
+      <button id="resetQuiz">重新作答</button>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="kicker">// DEMO</div>
+    <h2>Demo</h2>
+    <p class="sub">Gradio 介面在 Colab 上執行（GitHub Pages 只能放靜態網頁），以下為操作截圖。點下方按鈕即可在 Colab 開啟程式，資料會自動從本 repo 下載，選「執行階段 → 全部執行」就能跑；執行到金鑰那一格時，請貼上自己的 Groq API 金鑰。</p>
+    <div class="shots">
+      <figure>
+        <img src="images/demo-qa.png" alt="問問助教截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-qa.png'}))">
+        <figcaption>💬 問問助教：根據講義回答，並附上取回的講義原文</figcaption>
+      </figure>
+      <figure>
+        <img src="images/demo-quiz.png" alt="練習題截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-quiz.png'}))">
+        <figcaption>📝 練習題：出題結果與交卷後的計分、解析</figcaption>
+      </figure>
+      <figure>
+        <img src="images/demo-reflection.png" alt="Reflection 檢查紀錄截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-reflection.png'}))">
+        <figcaption>🔍 Reflection 檢查紀錄：每一輪出題與檢查的結果</figcaption>
+      </figure>
+    </div>
+    <div class="links">
+      <a id="link-rag01" href="#" target="_blank" rel="noopener">▶️ 在 Colab 開啟程式一：建立知識庫</a>
+      <a id="link-rag02" href="#" target="_blank" rel="noopener">▶️ 在 Colab 開啟程式二：問答與練習題</a>
+      <a id="link-repo" href="#" target="_blank" rel="noopener">🐙 GitHub Repository</a>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="wrap">
+    <div class="kicker">// TECH STACK</div>
+    <h2>使用技術</h2>
+    <p class="sub">結合課程中的三個單元。</p>
+    <table>
+      <tr><th>技術</th><th>在本專案的用途</th><th>對應課程單元</th></tr>
+      <tr><td>RAG（EmbeddingGemma 2 + FAISS）</td><td>講義向量化、建立向量資料庫；回答與出題前先檢索相關段落</td><td>RAG 對話機器人</td></tr>
+      <tr><td>Reflection</td><td>出題 → 格式檢查 → 審題老師檢查 → 依意見修改的迴圈</td><td>AI Agent（Reflection）</td></tr>
+      <tr><td>aisuite + Groq</td><td>呼叫 LLM 產生回答、題目與檢查意見</td><td>AI Suite 對話機器人</td></tr>
+      <tr><td>Gradio</td><td>「問問助教」「練習題」兩個分頁的互動介面</td><td>各次作業</td></tr>
+      <tr><td>HTML + GitHub Pages</td><td>本網站：專案介紹、講義重點、Demo</td><td>Vibe Coding 互動網頁</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" id="footer"></div>
+</footer>
+
+<script>
+/* ===== ✏️ 要改的設定都在這裡 ===== */
+const SITE = {
+  author: "NCKU 電機系二年級 江翊誠",   // 頁尾顯示
+  course: "期末專案",
+  githubRepo: "",  // ✏️ 只要填這一行，例如 "yourname/cpp-tutor"，下面三個連結會自動產生
+  links: {         // 想用別的連結（例如雲端硬碟上已執行過的 Colab）再自己填
+    rag01: "",     // 程式一 Colab 連結
+    rag02: "",     // 程式二 Colab 連結
+    repo:  "",     // GitHub Repository 連結
+  },
+  isSample: false, // 換成真正的講義重點後改成 false，就不會顯示「示範內容」提示
+};
+
+/* 講義重點：每一筆是一張卡片。chapter 會自動變成篩選按鈕。code 可省略。 */
+const NOTES = [
+  { chapter: "L1 C++ 入門", title: "第一支 C++ 程式",
+    points: ["#include <iostream> 才能用 cout、cin", "cout << 輸出、cin >> 輸入；using namespace std; 可省略 std::", "endl 會換行並清空輸出緩衝區"],
+    code: "int a, b;\ncin >> a >> b;\ncout << a + b << endl;" },
+  { chapter: "L1 C++ 入門", title: "程式執行的六個階段",
+    points: ["編輯 → 前置處理 → 編譯 → 連結 → 載入 → 執行", "# 開頭的指令在編譯前由前置處理器處理", "#ifdef DEBUG 搭配 g++ -DDEBUG 可開關除錯訊息"] },
+  { chapter: "L2 類別", title: "類別與物件",
+    points: ["類別像設計圖，物件才是真的能用的東西", "成員函式是物件能做的事，資料成員是物件的屬性", "類別定義結尾要加分號 };，用 物件.函式() 呼叫"] },
+  { chapter: "L2 類別", title: "string 與 getline",
+    points: ["string 要 #include <string>", "getline(cin, s) 讀整行（含空白）", "cin >> s 遇到空白就停，只讀一個單字"] },
+  { chapter: "L2 類別", title: "private 與 set/get",
+    points: ["成員預設是 private，只有類別自己的函式能用", "資料成員設 private、成員函式設 public", "set 函式可以順便驗證資料是否合理"] },
+  { chapter: "L2 類別", title: "建構子",
+    points: ["名稱和類別相同、沒有回傳型別（連 void 都不寫）", "建立物件時自動呼叫", "只寫了帶參數的建構子，編譯器就不會再產生預設建構子"],
+    code: "class Counter {\npublic:\n    Counter() { count = 0; }\n    Counter(int c) { count = c; }\nprivate:\n    int count;\n};" },
+  { chapter: "L2 類別", title: "介面與實作分離",
+    points: [".h 放類別定義與函式原型，.cpp 放實作", "實作時函式名稱前加 類別名稱::", "Makefile 只重新編譯有變動的檔案"] },
+  { chapter: "L3 檔案處理", title: "ofstream 寫檔",
+    points: ["#include <fstream>，寫檔用 ofstream", "ios::out 會清空舊內容，ios::app 接在檔尾", "用 if (!outFile) 檢查是否開檔成功"],
+    code: "ofstream out(\"scores.txt\", ios::app);\nout << name << \"\\t\" << score << endl;" },
+  { chapter: "L3 檔案處理", title: "ifstream 讀檔",
+    points: ["ifstream 預設就是讀取模式", "getline 可以先讀掉標題行", "while (inFile >> a >> b) 一直讀到檔尾"] },
+  { chapter: "L4 陣列與 vector", title: "++i 與 i++",
+    points: ["i++：先用原本的值，再加 1", "++i：先加 1，再用新的值", "單獨一行或寫在 for 迴圈時效果相同"] },
+  { chapter: "L4 陣列與 vector", title: "static 與 const 資料成員",
+    points: ["static 成員由所有物件共用一份，類別外定義時不寫 static", "const 成員要用初始化串列 Cls() : x(3) {}", "static 成員不算進 sizeof(物件)"] },
+  { chapter: "L4 陣列與 vector", title: "vector",
+    points: ["#include <vector>，可以存任何型別", "push_back 加元素、size() 取個數、可用 == 比較", "[] 不檢查邊界，at() 超出範圍會丟出例外"],
+    code: "vector<int> v;\nv.push_back(5);\ncout << v.at(0);  // 5" },
+  { chapter: "L4 陣列與 vector", title: "排序",
+    points: ["插入排序：每次取一個元素，插到左邊已排好部分的正確位置", "sort(v.begin(), v.end()) 要 #include <algorithm>", "排序 10 萬筆：sort() 約 0.05 秒，插入排序約 154 秒"] },
+  { chapter: "L5 函式", title: "傳值與傳參考",
+    points: ["傳值：函式拿到複本，改了不影響原變數", "傳參考：參數加 &，函式內修改會改到原變數", "大型物件用 const 參考：不複製也不被修改"],
+    code: "void addOne(int &x) { x++; }\nint n = 5;\naddOne(n);  // n 變成 6" },
+  { chapter: "L5 函式", title: "參考的規則",
+    points: ["宣告時一定要初始化", "綁定後不能改成別的變數的別名", "不要回傳一般區域變數的參考（可改用 static）"] },
+  { chapter: "L5 函式", title: "遞迴",
+    points: ["函式呼叫自己，一定要有終止條件", "講義用遞迴解數獨：空格依序試 1～9", "暴力搜尋很慢，空格多時要好幾分鐘"] },
+  { chapter: "L5 函式", title: "預設引數",
+    points: ["省略引數時自動補上預設值", "有預設值的參數要放在最右邊", "預設值改了，使用它的程式都要重新編譯"],
+    code: "int boxVolume(int l = 1, int w = 1, int h = 1);\nboxVolume(20, 10);  // 200" },
+  { chapter: "L5 函式", title: "函式多載與樣板",
+    points: ["同名函式只要參數的數量、型別或順序不同就能共存", "只有回傳型別不同不算多載，會編譯錯誤", "邏輯相同只差型別時，用 template <typename T>"] },
+  { chapter: "L6 解構子與作用域", title: "存取物件成員的三種方式",
+    points: ["物件名稱與參考用 .，指標用 ->", "ptr->f() 等同 (*ptr).f()", "成員函式寫在類別外仍屬於類別作用域"],
+    code: "Clock clk;\nClock &ref = clk;\nClock *ptr = &clk;\nclk.start(); ref.start(); ptr->start();" },
+  { chapter: "L6 解構子與作用域", title: "解構子與呼叫順序",
+    points: ["名稱是 ~類別名，沒有參數也沒有回傳型別，只能有一個", "通常後建立的先解構", "static 區域物件只建構一次，main 結束才解構；exit/abort 會略過解構子"] },
+  { chapter: "L6 解構子與作用域", title: "回傳 private 成員參考的陷阱",
+    points: ["回傳參考可當 lvalue，外部能直接改 private 資料", "會繞過 set 函式的驗證", "預設的 = 是逐成員複製，有指標成員時很危險"] },
+  { chapter: "L7 const／friend／this／static", title: "const 物件與 const 成員函式",
+    points: ["const 物件只能呼叫 const 成員函式", "const 成員函式不能改資料，也不能呼叫非 const 成員函式", "建構子、解構子不能是 const"],
+    code: "double getTime() const;  // 宣告與定義都要加 const" },
+  { chapter: "L7 const／friend／this／static", title: "複製建構子與初始化串列",
+    points: ["Time t2(t1) 呼叫複製建構子；t3 = t2 呼叫 operator=", "const 與參考成員一定要用初始化串列", "成員物件依宣告順序建構，比外層物件先建構"] },
+  { chapter: "L7 const／friend／this／static", title: "friend 與 this",
+    points: ["friend 可存取 private 成員；友誼是給予的、不對稱也不遞移", "this 指向目前物件，static 成員函式沒有 this", "回傳 *this 的參考可以串接呼叫"],
+    code: "Clock &Clock::start() {\n    setStart(clock());\n    return *this;\n}\nclk.start().getElapsedTime();" },
+  { chapter: "L8 運算子多載", title: "運算子多載的規則",
+    points: ["函式名稱是 operator 加符號，例如 operator+", "不能改優先順序、結合性、運算元個數，也不能創新運算子", "=、[]、()、-> 必須是成員函式；<<、>> 要寫成全域（friend）函式"] },
+  { chapter: "L8 運算子多載", title: "new 與 delete",
+    points: ["new 會呼叫建構子並回傳指標；delete 先呼叫解構子再釋放", "new[] 要配 delete[]，配錯會出問題", "忘記 delete 會造成記憶體洩漏"],
+    code: "int *arr = new int[n];\n// ...\ndelete [] arr;" },
+  { chapter: "L8 運算子多載", title: "複製建構子、operator= 與 ++",
+    points: ["有動態記憶體的類別要自己寫複製建構子、解構子、operator=", "只複製指標會產生懸置指標", "後置 ++ 用 operator++(int)，回傳遞增前的複本"] },
+  { chapter: "L9 繼承", title: "繼承與存取權限",
+    points: ["衍生類別 is-a 基底類別，反過來不成立", "衍生類別不能直接用基底的 private 成員，改用 protected 或 get 函式", "建構子、解構子、operator= 不會被繼承"],
+    code: "class S_Block : public I_Block {\npublic:\n    S_Block(int x = 0) : I_Block(x) {}\n};" },
+  { chapter: "L9 繼承", title: "建構與解構順序",
+    points: ["先建構基底類別，再建構衍生類別", "有成員物件時：基底成員 → 基底 → 衍生成員 → 衍生", "解構順序完全相反"] },
+  { chapter: "L10 多型", title: "virtual 與動態繫結",
+    points: ["基底類別指標可以指向衍生類別物件，反過來會編譯錯誤", "加上 virtual 後，依「物件型別」決定呼叫哪個版本", "要透過指標或參考呼叫才有多型"],
+    code: "I_Block *ip = &s;\nip->paint();  // virtual：呼叫 S_Block 的 paint" },
+  { chapter: "L10 多型", title: "抽象類別與 virtual 解構子",
+    points: ["有純虛擬函式（= 0）的類別是抽象類別，不能建立物件", "衍生類別要覆寫所有純虛擬函式才能建立物件", "有 virtual 函式就給基底一個 virtual 解構子；建構子不能是 virtual"] },
+];
+/* 網頁小測驗：answer 填正確選項的索引（0 = 第一個選項）。level 只用來顯示。code 可省略。 */
+const QUIZ = [
+  { level: "簡單", q: "使用者輸入「NCKU is best!」，用 cin >> str 讀入後，str 的內容是什麼？",
+    options: ["NCKU is best!", "NCKU", "best!", "空字串"], answer: 1,
+    why: "cin >> 遇到空白就停止，只會讀到第一個單字 NCKU；要讀整行要用 getline(cin, str)。" },
+  { level: "簡單", q: "用 ofstream out(\"data.txt\", ios::out); 開啟一個已經有內容的檔案，會發生什麼事？",
+    options: ["新資料接在原內容後面", "原內容被清空", "開檔失敗", "只能讀不能寫"], answer: 1,
+    why: "ios::out 開啟已存在的檔案時會清空原內容；想接在後面要用 ios::app。" },
+  { level: "普通", q: "下面這段程式會印出什麼？", code: "int i = 1;\ncout << i++ << \" \";\ncout << ++i;",
+    options: ["1 2", "1 3", "2 3", "2 2"], answer: 1,
+    why: "i++ 先印出原本的 1，之後 i 變 2；++i 先加 1 變 3 再印出，所以是 1 3。" },
+  { level: "普通", q: "下列哪一個函式宣告會造成語法錯誤？",
+    options: ["int f(int a, int b = 1);", "int f(int a = 1, int b = 1);", "int f(int a = 1, int b);", "int f(int a, int b);"], answer: 2,
+    why: "有預設值的參數必須放在最右邊；a 有預設值但右邊的 b 沒有，所以是錯的。" },
+  { level: "困難", q: "執行完下面的程式後，x 的值是多少？", code: "int x = 3, z = 9;\nint &y = x;\ny = 7;\ny = z;",
+    options: ["3", "7", "9", "編譯錯誤"], answer: 2,
+    why: "y 是 x 的別名，綁定後不能改綁別的變數；y = z 是把 z 的值 9 指定給 x，所以 x 是 9。" },
+  { level: "普通", q: "const 物件可以呼叫下列哪一種成員函式？",
+    options: ["任何成員函式", "只有 const 成員函式", "只有建構子", "只有 static 成員函式"], answer: 1,
+    why: "const 物件只能呼叫 const 成員函式；即使是不會改資料的 get 函式，沒標 const 也不行。" },
+  { level: "困難", q: "I_Block 的 paint() 是 virtual，S_Block 繼承並覆寫它。執行後會呼叫哪個 paint()？", code: "S_Block s;\nI_Block *ip = &s;\nip->paint();",
+    options: ["I_Block::paint()", "S_Block::paint()", "編譯錯誤", "兩個都會呼叫"], answer: 1,
+    why: "paint() 是 virtual，透過基底類別指標呼叫時，依被指向物件的型別（S_Block）動態決定版本。" },
+];
+const SCORE_MSG = [  // 依答對比例顯示的 C格瑪 評語
+  [1, "🦉 全對！你的觀念加總起來是滿分 Σ = 100，C格瑪要失業了 🎉"], [0.6, "🦉 很不錯！錯的那題看一下解析，下次就能 Σ 成滿分了 💪"],
+  [0.01, "🦉 有抓到一些重點了！把解析讀一遍，再挑戰一次吧 📖"], [0, "🦉 咕…這次全軍覆沒，沒關係，從錯誤中學最快，我們再來一次！"],
+];
+/* ===== 設定結束 ===== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let current = "全部";
+
+function render(){
+  const kw = $("#q").value.trim().toLowerCase();
+  const list = NOTES.filter(n =>
+    (current === "全部" || n.chapter === current) &&
+    (!kw || [n.title, n.chapter, ...n.points, n.code || ""].join(" ").toLowerCase().includes(kw)));
+  $("#noteList").innerHTML = list.length ? list.map(n => `
+    <article class="note">
+      <div class="ch">${esc(n.chapter)}</div>
+      <h3>${esc(n.title)}</h3>
+      <ul>${n.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+      ${n.code ? `<pre>${esc(n.code)}</pre>` : ""}
+    </article>`).join("") : `<div class="empty">找不到符合的講義重點。</div>`;
+}
+
+function renderChips(){
+  const chapters = ["全部", ...new Set(NOTES.map(n => n.chapter))];
+  $("#chips").innerHTML = chapters.map(c =>
+    `<button class="chip ${c === current ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { current = b.dataset.c; renderChips(); render();
+
+/* ---- 網頁小測驗 ---- */
+const answered = {};
+function renderQuiz(){
+  $("#quizList").innerHTML = QUIZ.map((item, i) => `
+    <div class="qcard" data-i="${i}">
+      <div class="qhead">第 ${i + 1} 題 <span class="lv">${esc(item.level)}</span></div>
+      <h3>${esc(item.q)}</h3>
+      ${item.code ? `<pre>${esc(item.code)}</pre>` : ""}
+      <div class="opts">${item.options.map((o, j) =>
+        `<button class="opt" data-j="${j}">(${"ABCD"[j]}) ${esc(o)}</button>`).join("")}</div>
+      <div class="feedback"></div>
+    </div>`).join("");
+  document.querySelectorAll(".qcard").forEach(card => {
+    const i = +card.dataset.i, item = QUIZ[i];
+    card.querySelectorAll(".opt").forEach(btn => btn.onclick = () => {
+      if (i in answered) return;
+      const j = +btn.dataset.j; answered[i] = (j === item.answer);
+      card.querySelectorAll(".opt").forEach(b => {
+        b.disabled = true;
+        if (+b.dataset.j === item.answer) b.classList.add("right");
+        else if (b === btn) b.classList.add("wrong");
+      });
+      const fb = card.querySelector(".feedback");
+      fb.innerHTML = (answered[i] ? "✅ 答對了！" : `❌ 正確答案是 (${"ABCD"[item.answer]})。`) + " " + esc(item.why);
+      fb.classList.add("show");
+      updateScore();
+    });
+  });
+  updateScore();
+}
+function updateScore(){
+  const done = Object.keys(answered).length, right = Object.values(answered).filter(Boolean).length;
+  $("#scoreText").textContent = `得分：${right} / ${QUIZ.length}`;
+  if (done === QUIZ.length) $("#scoreMsg").textContent = SCORE_MSG.find(([t]) => right / QUIZ.length >= t)[1];
+  else $("#scoreMsg").textContent = done ? `已作答 ${done} 題` : "點選答案就會立刻看到解析。";
+}
+$("#resetQuiz").onclick = () => { for (const k in answered) delete answered[k]; renderQuiz(); };
+$("#quizNotice").style.display = SITE.isSample ? "" : "none";
+renderQuiz(); });
+}
+
+$("#q").addEventListener("input", render);
+$("#sampleNotice").style.display = SITE.isSample ? "" : "none";
+const NB = { rag01: "RAG01_build_knowledge_base.ipynb", rag02: "RAG02_cpp_tutor.ipynb" };
+const colabUrl = name => `https://colab.research.google.com/github/${SITE.githubRepo}/blob/main/notebooks/${encodeURIComponent(name)}`;
+["rag01","rag02","repo"].forEach(k => {
+  let url = SITE.links[k];
+  if (!url && SITE.githubRepo) url = (k === "repo") ? `https://github.com/${SITE.githubRepo}` : colabUrl(NB[k]);
+  $("#link-" + k).href = url || "#";
+});
+$("#footer").innerHTML = `${esc(SITE.course)}｜C++ 個人化讀書助教｜${esc(SITE.author)}<br>講義重點依成大電機「程式設計」課程講義（Yean-Ru Chen 老師）Lecture 1～10 自行整理，非講義原文。`;
+renderChips(); render();
+
+/* ---- 網頁小測驗 ---- */
+const answered = {};
+function renderQuiz(){
+  $("#quizList").innerHTML = QUIZ.map((item, i) => `
+    <div class="qcard" data-i="${i}">
+      <div class="qhead">第 ${i + 1} 題 <span class="lv">${esc(item.level)}</span></div>
+      <h3>${esc(item.q)}</h3>
+      ${item.code ? `<pre>${esc(item.code)}</pre>` : ""}
+      <div class="opts">${item.options.map((o, j) =>
+        `<button class="opt" data-j="${j}">(${"ABCD"[j]}) ${esc(o)}</button>`).join("")}</div>
+      <div class="feedback"></div>
+    </div>`).join("");
+  document.querySelectorAll(".qcard").forEach(card => {
+    const i = +card.dataset.i, item = QUIZ[i];
+    card.querySelectorAll(".opt").forEach(btn => btn.onclick = () => {
+      if (i in answered) return;
+      const j = +btn.dataset.j; answered[i] = (j === item.answer);
+      card.querySelectorAll(".opt").forEach(b => {
+        b.disabled = true;
+        if (+b.dataset.j === item.answer) b.classList.add("right");
+        else if (b === btn) b.classList.add("wrong");
+      });
+      const fb = card.querySelector(".feedback");
+      fb.innerHTML = (answered[i] ? "✅ 答對了！" : `❌ 正確答案是 (${"ABCD"[item.answer]})。`) + " " + esc(item.why);
+      fb.classList.add("show");
+      updateScore();
+    });
+  });
+  updateScore();
+}
+function updateScore(){
+  const done = Object.keys(answered).length, right = Object.values(answered).filter(Boolean).length;
+  $("#scoreText").textContent = `得分：${right} / ${QUIZ.length}`;
+  if (done === QUIZ.length) $("#scoreMsg").textContent = SCORE_MSG.find(([t]) => right / QUIZ.length >= t)[1];
+  else $("#scoreMsg").textContent = done ? `已作答 ${done} 題` : "點選答案就會立刻看到解析。";
+}
+$("#resetQuiz").onclick = () => { for (const k in answered) delete answered[k]; renderQuiz(); };
+$("#quizNotice").style.display = SITE.isSample ? "" : "none";
+renderQuiz();
+</script>
+</body>
+</html>
