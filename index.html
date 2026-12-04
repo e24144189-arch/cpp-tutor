@@ -79,6 +79,7 @@
   /* demo */
   .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
   figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure a{display:block;cursor:zoom-in}
   figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#eef1f6}
   figure .ph{aspect-ratio:16/10;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#f0f3f8,#f0f3f8 12px,#e9edf4 12px,#e9edf4 24px);color:var(--muted);font-size:14px;text-align:center;padding:10px}
   figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}
@@ -378,18 +379,18 @@ addOne(n);                      // n 變成 6</pre>
   <div class="wrap">
     <div class="kicker">// DEMO</div>
     <h2>Demo</h2>
-    <p class="sub">Gradio 介面在 Colab 上執行（GitHub Pages 只能放靜態網頁），以下為操作截圖。點下方按鈕即可在 Colab 開啟程式，資料會自動從本 repo 下載，選「執行階段 → 全部執行」就能跑；執行到金鑰那一格時，請貼上自己的 Groq API 金鑰。</p>
+    <p class="sub">Gradio 介面在 Colab 上執行（GitHub Pages 只能放靜態網頁），以下為操作截圖（點圖片可以放大）。點下方按鈕即可在 Colab 開啟程式，資料會自動從本 repo 下載，選「執行階段 → 全部執行」就能跑；執行到金鑰那一格時，請貼上自己的 Groq API 金鑰。</p>
     <div class="shots">
       <figure>
-        <img src="images/demo-qa.png" alt="問問助教截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-qa.png'}))">
+        <a href="images/demo-qa.png" target="_blank" rel="noopener" title="點擊放大"><img src="images/demo-qa.png" alt="問問助教截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-qa.png'}))"></a>
         <figcaption>💬 問問助教：根據講義回答，並附上取回的講義原文</figcaption>
       </figure>
       <figure>
-        <img src="images/demo-quiz.png" alt="練習題截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-quiz.png'}))">
+        <a href="images/demo-quiz.png" target="_blank" rel="noopener" title="點擊放大"><img src="images/demo-quiz.png" alt="練習題截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-quiz.png'}))"></a>
         <figcaption>📝 練習題：出題結果與交卷後的計分、解析</figcaption>
       </figure>
       <figure>
-        <img src="images/demo-reflection.png" alt="Reflection 檢查紀錄截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-reflection.png'}))">
+        <a href="images/demo-reflection.png" target="_blank" rel="noopener" title="點擊放大"><img src="images/demo-reflection.png" alt="Reflection 檢查紀錄截圖" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'把截圖存成 images/demo-reflection.png'}))"></a>
         <figcaption>🔍 Reflection 檢查紀錄：每一輪出題與檢查的結果</figcaption>
       </figure>
     </div>
